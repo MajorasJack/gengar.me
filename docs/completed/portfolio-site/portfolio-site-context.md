@@ -23,6 +23,7 @@ Reference material, read when needed rather than before every task.
 
 ## Key files and references
 - Design mockups (direction C chosen): https://claude.ai/code/artifact/43528df5-d245-4b47-a4fe-ae604c519780
+- Superseded: moved to gengar-01 (Caddy + PHP-FPM 8.5), Dec 2026.
 - Server: `ssh cyberpanel`; site home `/home/gengar.me`, site user `genga7347`, PHP `/usr/local/lsws/lsphp84/bin/php`.
 - Deploy template: `~/Work/recipes/deploy/remote-deploy.sh` (Larder).
 - Candidate profile: `~/Work/ai-job-search/CLAUDE.md`; CV sources: `~/Work/ai-job-search/cv/`.

@@ -11,7 +11,7 @@ set -euo pipefail
 RELEASE="${1:-}"
 SITE_HOME="${SITE_HOME:-/home/gengar.me}"
 SITE_USER="${SITE_USER:-genga7347}"
-PHP_BIN="${PHP_BIN:-/usr/local/lsws/lsphp84/bin/php}"
+PHP_BIN="${PHP_BIN:-/usr/bin/php8.5}"
 WEB_GROUP="${WEB_GROUP:-nogroup}"
 APP="$SITE_HOME/app"
 DIR="$APP/releases/$RELEASE"
@@ -72,8 +72,8 @@ mkdir -p "$DIR"
 tar -xzf "$APP/releases/$RELEASE.tgz" -C "$DIR" </dev/null
 rm "$APP/releases/$RELEASE.tgz"
 
-# LiteSpeed serves static files as `nobody`, which reads through the `nogroup` group that new
-# files inherit from the setgid release folders.
+# The web server reads static files through the `nogroup` group that new files inherit from the
+# setgid release folders.
 find "$DIR" -type d -exec chmod 2750 {} + </dev/null
 find "$DIR" -type f -exec chmod g+r {} + </dev/null
 
@@ -95,10 +95,6 @@ chmod 600 bootstrap/cache/config.php
 # One rename, so a request never sees a half-switched release. mv -T is GNU only.
 ln -sfn "$DIR" "$APP/current.next"
 mv -Tf "$APP/current.next" "$APP/current"; trap - EXIT
-
-# Running PHP processes keep the old release's paths in their caches; they respawn on the next
-# request.
-pkill -u "$SITE_USER" lsphp </dev/null || true
 
 # Release names start with a UTC timestamp, so name order is deploy order. Only folders named
 # like a release are counted, and the live one (older than the rest after a rollback) is always

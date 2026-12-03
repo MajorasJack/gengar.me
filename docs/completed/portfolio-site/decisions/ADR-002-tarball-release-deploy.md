@@ -2,6 +2,8 @@
 
 Status: Accepted · Date: 2026-10-18
 
+> Superseded: moved to gengar-01 (Caddy + PHP-FPM 8.5), Dec 2026. See `deploy/README.md`.
+
 ## Context
 `gengar.me` already exists as a CyberPanel site on the server reached by `ssh cyberpanel`, currently serving the placeholder page. Larder deploys by uploading a built tarball, unpacking it into `app/releases/<release>`, linking shared `.env` and `storage`, and switching `app/current` with `mv -Tf`. Movies runs `git pull` and `npm` on the server instead.
 
