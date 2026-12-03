@@ -23,11 +23,6 @@ mkdir "$WORK/bin"
 for tool in tar find; do
     printf '#!/usr/bin/env bash\ncat > /dev/null\nexec %s "$@"\n' "$(command -v "$tool")" > "$WORK/bin/$tool"
 done
-cat > "$WORK/bin/pkill" <<EOF
-#!/usr/bin/env bash
-cat > /dev/null
-echo "\$*" >> "$WORK/pkill.log"
-EOF
 cat > "$PHP_BIN" <<'EOF'
 #!/usr/bin/env bash
 cat > /dev/null
@@ -68,7 +63,6 @@ deploy 20261019000001-aaaaaaa
 [ "$(readlink "$APP/current/storage")" = "$APP/shared/storage" ] || fail "storage is not linked to shared"
 [ ! -e "$APP/releases/20261019000001-aaaaaaa.tgz" ] || fail "the tarball was not removed"
 [ "$(cat "$WORK/php.log")" = "artisan optimize" ] || fail "artisan optimize did not run"
-[ "$(cat "$WORK/pkill.log")" = "-u $SITE_USER lsphp" ] || fail "the PHP workers were not stopped"
 [ "$(tail -n 1 "$WORK/out")" = "Deployed 20261019000001-aaaaaaa" ] || fail "a command read the rest of the script from stdin"
 echo "ok: a good deploy switches current"
 

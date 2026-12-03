@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Checks, builds and uploads a release of HEAD, then runs deploy/remote-deploy.sh on the server.
 # It packs from `git archive`, so only committed files are shipped, never .env or uncommitted work.
-# Usage: deploy/deploy.sh [--dry-run]
+# Usage: [DEPLOY_HOST=user@host] deploy/deploy.sh [--dry-run]
+#   DEPLOY_HOST  ssh target, defaults to the gengar01 alias
 #   --dry-run  build and check the tarball, then stop before anything touches the server
 set -euo pipefail
 
@@ -13,7 +14,7 @@ elif [ -n "${1:-}" ]; then
     exit 1
 fi
 
-HOST=cyberpanel
+HOST="${DEPLOY_HOST:-gengar01}"
 SITE_HOME=/home/gengar.me
 SITE_USER=genga7347
 MAX_BYTES=$((5 * 1024 * 1024))
@@ -87,11 +88,13 @@ if [ "$DRY_RUN" = true ]; then
 fi
 
 test -f "$ROOT/deploy/remote-deploy.sh"
-scp "$OUT" "$HOST:$SITE_HOME/app/releases/$RELEASE.tgz"
-# `ssh cyberpanel` logs in as root, so the upload is handed to the site user, which runs the
-# rest. The script is piped in, so the server always runs the version from this commit.
-ssh "$HOST" "chown $SITE_USER $SITE_HOME/app/releases/$RELEASE.tgz && sudo -u $SITE_USER -H bash -s -- $RELEASE" \
-    < "$ROOT/deploy/remote-deploy.sh"
+# The login user cannot write into the site directory, so the tarball goes to /tmp and is then
+# installed as the site user with sudo.
+scp "$OUT" "$HOST:/tmp/$RELEASE.tgz"
+ssh "$HOST" "sudo install -o $SITE_USER -g nogroup -m 640 /tmp/$RELEASE.tgz $SITE_HOME/app/releases/$RELEASE.tgz && rm /tmp/$RELEASE.tgz"
+# The rest runs as the site user. The script is piped in, so the server always runs the version
+# from this commit.
+ssh "$HOST" "sudo -u $SITE_USER -H bash -s -- $RELEASE" < "$ROOT/deploy/remote-deploy.sh"
 rm "$OUT"
 
 echo "Deployed $RELEASE"

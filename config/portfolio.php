@@ -225,7 +225,7 @@ return [
                 ['name' => 'No database', 'note' => 'Nothing to migrate or back up.'],
                 ['name' => 'No JavaScript', 'note' => 'Every page works with scripts turned off.'],
                 ['name' => 'Geist', 'note' => 'Geist and Geist Mono, self-hosted, so no requests go to a font service.'],
-                ['name' => 'OpenLiteSpeed', 'note' => 'Serves the site, behind Cloudflare.'],
+                ['name' => 'Caddy', 'note' => 'Serves the site with PHP-FPM, behind Cloudflare.'],
                 ['name' => 'Releases', 'note' => 'Each deploy uploads a tarball as a new release, so a rollback is one symlink change.'],
             ],
         ],
